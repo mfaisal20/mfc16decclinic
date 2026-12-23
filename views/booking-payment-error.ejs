@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<main class="booking-confirmed-page" id="main-content">
+  <div class="container">
+    <section class="confirmation-card">
+      <span class="confirmation-icon" style="background:#d77868"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></span>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> CHECKOUT ERROR</span>
+      <h1>Payment could not be started</h1>
+      <p class="confirmation-copy"><%= message %></p>
+      <% if (booking) { %>
+        <p class="confirmation-copy">Booking reference #<%= booking.id %> is currently <strong><%= booking.status %></strong>.</p>
+      <% } %>
+      <div class="confirmation-actions">
+        <a class="btn btn-primary" href="/booking">Return to booking</a>
+      </div>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

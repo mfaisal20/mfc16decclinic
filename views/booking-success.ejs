@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<main class="booking-confirmed-page" id="main-content">
+  <div class="container">
+    <section class="confirmation-card">
+      <span class="confirmation-icon"><i class="bi <%= paid ? 'bi-check-lg' : 'bi-clock-history' %>" aria-hidden="true"></i></span>
+      <% if (paid && booking) { %>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> PAYMENT CONFIRMED</span>
+        <h1>Appointment confirmed</h1>
+        <p class="confirmation-copy">Your AED 100 refundable consultation deposit was paid. The appointment is now Booked.</p>
+        <dl class="confirmation-grid">
+          <div><dt>Booking reference</dt><dd>#<%= booking.id %></dd></div>
+          <div><dt>Status</dt><dd><%= booking.status %></dd></div>
+          <div><dt>Specialty</dt><dd><%= booking.specialty %></dd></div>
+          <div><dt>Doctor</dt><dd><%= booking.doctor %></dd></div>
+          <div><dt>Appointment</dt><dd><%= booking.appointmentDateTime %></dd></div>
+          <div><dt>Patient</dt><dd><%= booking.patientName %></dd></div>
+        </dl>
+      <% } else { %>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> PAYMENT NOT COMPLETED</span>
+        <h1>Payment not completed</h1>
+        <p class="confirmation-copy"><%= booking ? 'The appointment remains Pending until payment is completed and verified with Stripe.' : 'We could not match this Checkout Session to an appointment.' %></p>
+      <% } %>
+      <div class="confirmation-actions">
+        <a class="btn btn-primary" href="/booking">Back to booking</a>
+        <a class="btn btn-outline-primary" href="/my-appointments">My appointments</a>
+      </div>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

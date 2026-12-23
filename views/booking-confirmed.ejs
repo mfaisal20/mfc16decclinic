@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+
+<main class="booking-confirmed-page" id="main-content">
+  <div class="container">
+    <section class="confirmation-card" aria-live="polite">
+      <span class="confirmation-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> BOOKING SUMMARY</span>
+      <h1>Appointment request ready</h1>
+      <p class="confirmation-copy">Your appointment has been saved. Please review the details below.</p>
+
+      <dl class="confirmation-grid">
+        <div><dt>Patient</dt><dd><%= booking.patientName %></dd></div>
+        <div><dt>Specialty</dt><dd><%= booking.specialty %></dd></div>
+        <div><dt>Doctor</dt><dd><%= booking.doctor %></dd></div>
+        <div><dt>Date</dt><dd><%= booking.date %></dd></div>
+        <div><dt>Time</dt><dd><%= booking.time %></dd></div>
+        <div><dt>Phone</dt><dd><%= booking.phone %></dd></div>
+        <div><dt>Email</dt><dd><%= booking.email %></dd></div>
+        <div><dt>Status</dt><dd><%= booking.status %></dd></div>
+      </dl>
+
+      <div class="confirmation-actions">
+        <a class="btn btn-primary" href="/booking">Make another booking</a>
+        <a class="btn btn-outline-primary" href="/">Back to home</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

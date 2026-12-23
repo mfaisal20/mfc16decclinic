@@ -1,0 +1,45 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+if (fs.existsSync(path.join(__dirname, '.env'))) {
+  process.loadEnvFile(path.join(__dirname, '.env'));
+}
+
+const express = require('express');
+const session = require('express-session');
+const bookingRouter = require('./routes/booking');
+const authRouter = require('./routes/auth');
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use(express.urlencoded({ extended: false }));
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'change-this-development-session-secret',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+  },
+}));
+app.use((req, res, next) => {
+  res.locals.currentUser = req.session.user || null;
+  next();
+});
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(bookingRouter);
+app.use(authRouter);
+
+app.get('/', (req, res) => {
+  res.render('index', {
+    pageTitle: 'Lakeside Medical Clinic | Al Ain',
+    clinicName: 'Lakeside Medical Clinic',
+  });
+});
+
+app.listen(port, () => {
+  console.log(`Lakeside Medical Clinic is listening on http://localhost:${port}`);
+});

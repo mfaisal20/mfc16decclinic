@@ -1,0 +1,236 @@
+<%- include('partials/header') %>
+
+<main class="booking-page" id="main-content">
+  <div class="container booking-container">
+    <a class="booking-back" href="/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to clinic</a>
+
+    <div class="booking-heading">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> APPOINTMENT REQUEST</span>
+      <h1>Book your visit</h1>
+      <p>Choose what you need and tell us when to expect you.</p>
+    </div>
+
+    <form class="booking-layout" action="/booking/confirm" method="post" novalidate>
+      <div class="booking-form-panel">
+        <div class="booking-progress" aria-label="Booking progress">
+          <span class="progress-step active" data-step-indicator="1"><b>1</b><small>Specialty</small></span>
+          <span class="progress-line"></span>
+          <span class="progress-step" data-step-indicator="2"><b>2</b><small>Doctor</small></span>
+          <span class="progress-line"></span>
+          <span class="progress-step" data-step-indicator="3"><b>3</b><small>Date & time</small></span>
+          <span class="progress-line"></span>
+          <span class="progress-step" data-step-indicator="4"><b>4</b><small>Details</small></span>
+        </div>
+
+        <% if (Object.keys(errors).length) { %>
+          <div class="booking-errors" role="alert">
+            <strong>Please review the highlighted details.</strong>
+          </div>
+        <% } %>
+
+        <section class="booking-step active" data-step="1">
+          <div class="step-heading"><span>Step 1 of 4</span><h2>Choose a specialty</h2></div>
+          <div class="booking-options" role="radiogroup" aria-label="Specialty">
+            <% specialties.forEach((specialty, index) => { %>
+              <label class="booking-option">
+                <input type="radio" name="specialty" value="<%= specialty %>" <%= values.specialty === specialty ? 'checked' : '' %> required>
+                <span class="option-icon"><i class="<%= ['bi-person-heart','bi-ear','bi-emoji-smile','bi-heart-pulse'][index] %> bi" aria-hidden="true"></i></span>
+                <span><strong><%= specialty %></strong><small><%= doctors[specialty] %></small></span>
+                <i class="bi bi-check-circle-fill option-check" aria-hidden="true"></i>
+              </label>
+            <% }) %>
+          </div>
+          <% if (errors.specialty) { %><p class="field-error"><%= errors.specialty %></p><% } %>
+        </section>
+
+        <section class="booking-step" data-step="2">
+          <div class="step-heading"><span>Step 2 of 4</span><h2>Choose your doctor</h2></div>
+          <div class="doctor-list">
+            <% specialties.forEach((specialty) => { %>
+              <label class="doctor-option" data-specialty="<%= specialty %>">
+                <input type="radio" name="doctor" value="<%= doctors[specialty] %>" <%= values.doctor === doctors[specialty] ? 'checked' : '' %> required>
+                <span class="doctor-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></span>
+                <span><strong><%= doctors[specialty] %></strong><small><%= specialty %></small></span>
+                <i class="bi bi-check-circle-fill option-check" aria-hidden="true"></i>
+              </label>
+            <% }) %>
+          </div>
+          <% if (errors.doctor) { %><p class="field-error"><%= errors.doctor %></p><% } %>
+        </section>
+
+        <section class="booking-step" data-step="3">
+          <div class="step-heading"><span>Step 3 of 4</span><h2>Choose date and time</h2></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="booking-date">Preferred date</label>
+              <input class="form-control booking-input" id="booking-date" name="date" type="date" min="<%= minDate %>" value="<%= values.date || '' %>" required>
+              <% if (errors.date) { %><p class="field-error"><%= errors.date %></p><% } %>
+              <small class="input-help">Monday to Saturday, 9am–9pm</small>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="booking-time">Time slot</label>
+              <select class="form-select booking-input" id="booking-time" name="time" required>
+                <option value="">Select a time</option>
+                <% timeSlots.forEach((slot) => { %>
+                  <option value="<%= slot.value %>" <%= values.time === slot.value ? 'selected' : '' %>><%= slot.label %></option>
+                <% }) %>
+              </select>
+              <% if (errors.time) { %><p class="field-error"><%= errors.time %></p><% } %>
+            </div>
+          </div>
+        </section>
+
+        <section class="booking-step" data-step="4">
+          <div class="step-heading"><span>Step 4 of 4</span><h2>Patient details</h2></div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="patient-name">Patient name</label>
+              <input class="form-control booking-input" id="patient-name" name="patientName" type="text" autocomplete="name" value="<%= values.patientName || '' %>" required>
+              <% if (errors.patientName) { %><p class="field-error"><%= errors.patientName %></p><% } %>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="patient-phone">Phone</label>
+              <input class="form-control booking-input" id="patient-phone" name="phone" type="tel" autocomplete="tel" value="<%= values.phone || '' %>" required>
+              <% if (errors.phone) { %><p class="field-error"><%= errors.phone %></p><% } %>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="patient-email">Email</label>
+              <input class="form-control booking-input" id="patient-email" name="email" type="email" autocomplete="email" value="<%= values.email || '' %>" required>
+              <% if (errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+            </div>
+          </div>
+        </section>
+
+        <div class="booking-actions">
+          <button class="btn booking-back-step" id="back-step" type="button" hidden><i class="bi bi-arrow-left me-2"></i>Back</button>
+          <button class="btn btn-primary booking-next" id="next-step" type="button">Continue <i class="bi bi-arrow-right ms-2"></i></button>
+          <button class="btn btn-primary booking-confirm" id="confirm-booking" type="submit" hidden>Confirm booking <i class="bi bi-check2 ms-2"></i></button>
+        </div>
+      </div>
+
+      <aside class="booking-summary" aria-live="polite">
+        <span class="summary-label">YOUR APPOINTMENT</span>
+        <h2>Booking summary</h2>
+        <div class="summary-item"><span class="summary-icon"><i class="bi bi-clipboard2-pulse"></i></span><span><small>Specialty</small><strong id="summary-specialty">Not selected</strong></span></div>
+        <div class="summary-item"><span class="summary-icon"><i class="bi bi-person"></i></span><span><small>Doctor</small><strong id="summary-doctor">Choose a specialty</strong></span></div>
+        <div class="summary-item"><span class="summary-icon"><i class="bi bi-calendar3"></i></span><span><small>Date</small><strong id="summary-date">Not selected</strong></span></div>
+        <div class="summary-item"><span class="summary-icon"><i class="bi bi-clock"></i></span><span><small>Time</small><strong id="summary-time">Not selected</strong></span></div>
+        <p class="summary-note"><i class="bi bi-info-circle me-2"></i>Confirming saves this appointment in our clinic system.</p>
+      </aside>
+    </form>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const steps = Array.from(document.querySelectorAll('.booking-step'));
+    const indicators = Array.from(document.querySelectorAll('.progress-step'));
+    const nextButton = document.getElementById('next-step');
+    const backButton = document.getElementById('back-step');
+    const confirmButton = document.getElementById('confirm-booking');
+    const doctorOptions = Array.from(document.querySelectorAll('.doctor-option'));
+    let currentStep = 1;
+
+    function showStep(step) {
+      currentStep = step;
+      steps.forEach((section) => section.classList.toggle('active', Number(section.dataset.step) === step));
+      indicators.forEach((indicator) => {
+        const number = Number(indicator.dataset.stepIndicator);
+        indicator.classList.toggle('active', number === step);
+        indicator.classList.toggle('complete', number < step);
+      });
+      backButton.hidden = step === 1;
+      nextButton.hidden = step === 4;
+      confirmButton.hidden = step !== 4;
+
+      if (step === 2) {
+        const selected = document.querySelector('input[name="specialty"]:checked');
+        doctorOptions.forEach((option) => {
+          option.hidden = selected ? option.dataset.specialty !== selected.value : false;
+          if (option.hidden) option.querySelector('input').checked = false;
+        });
+      }
+    }
+
+    function canAdvance() {
+      if (currentStep === 1) return Boolean(document.querySelector('input[name="specialty"]:checked'));
+      if (currentStep === 2) return Boolean(document.querySelector('input[name="doctor"]:checked'));
+      if (currentStep === 3) {
+        const date = document.getElementById('booking-date');
+        const time = document.getElementById('booking-time');
+        if (!date.value || !time.value) return false;
+        const selected = new Date(date.value + 'T12:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (selected < today || selected.getDay() === 0) {
+          date.setCustomValidity(selected.getDay() === 0 ? 'The clinic is closed on Sundays.' : 'Choose today or a future date.');
+          date.reportValidity();
+          return false;
+        }
+        date.setCustomValidity('');
+        return true;
+      }
+      if (currentStep === 4) {
+        const name = document.getElementById('patient-name');
+        const phone = document.getElementById('patient-phone');
+        const email = document.getElementById('patient-email');
+        return name.value.trim().length >= 2 && phone.checkValidity() && email.checkValidity();
+      }
+      return true;
+    }
+
+    function updateSummary() {
+      const specialty = document.querySelector('input[name="specialty"]:checked');
+      const doctor = document.querySelector('input[name="doctor"]:checked');
+      const date = document.getElementById('booking-date');
+      const time = document.getElementById('booking-time');
+
+      document.getElementById('summary-specialty').textContent = specialty ? specialty.value : 'Not selected';
+      document.getElementById('summary-doctor').textContent = doctor ? doctor.value : 'Choose a specialty';
+      if (date.value) {
+        const selected = new Date(date.value + 'T12:00:00');
+        document.getElementById('summary-date').textContent = selected.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      } else document.getElementById('summary-date').textContent = 'Not selected';
+      document.getElementById('summary-time').textContent = time.selectedOptions[0]?.text || 'Not selected';
+    }
+
+    document.querySelectorAll('.booking-form-panel input, .booking-form-panel select').forEach((input) => {
+      input.addEventListener('change', updateSummary);
+      input.addEventListener('input', updateSummary);
+    });
+
+    const dateInput = document.getElementById('booking-date');
+    dateInput.addEventListener('input', () => {
+      if (!dateInput.value) return;
+      const selected = new Date(dateInput.value + 'T12:00:00');
+      if (selected.getDay() === 0) {
+        dateInput.setCustomValidity('The clinic is closed on Sundays.');
+      } else {
+        dateInput.setCustomValidity('');
+      }
+    });
+
+    nextButton.addEventListener('click', () => {
+      if (!canAdvance()) {
+        const activeSection = document.querySelector('.booking-step.active');
+        const required = activeSection.querySelector('[required]');
+        if (required) required.reportValidity();
+        return;
+      }
+      showStep(currentStep + 1);
+    });
+
+    backButton.addEventListener('click', () => showStep(currentStep - 1));
+
+    const initialErrors = document.querySelector('.booking-errors');
+    if (initialErrors) {
+      const selectedSpecialty = document.querySelector('input[name="specialty"]:checked');
+      if (selectedSpecialty) currentStep = 1;
+      showStep(document.querySelector('.field-error')?.closest('.booking-step')?.dataset.step || 4);
+    }
+
+    updateSummary();
+  })();
+</script>
+
+<%- include('partials/footer') %>
