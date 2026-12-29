@@ -20,7 +20,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: false }));
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'change-this-development-session-secret',
+  secret: process.env.SESSION_SECRET || 'lakeside-local-session-secret-change-in-production',
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -38,11 +38,12 @@ app.use(authRouter);
 app.use(adminRouter);
 
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@lakeside.local';
-if (!appointmentService.findUserByEmail(adminEmail) && process.env.ADMIN_PASSWORD) {
+const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123456';
+if (!appointmentService.findUserByEmail(adminEmail)) {
   appointmentService.createUser({
     name: 'Lakeside Admin',
     email: adminEmail,
-    passwordHash: bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12),
+    passwordHash: bcrypt.hashSync(adminPassword, 12),
     role: 'admin',
   });
 }
