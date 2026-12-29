@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
-const configuredPath = process.env.DB_PATH || 'data/lakeside.db';
+const configuredPath = process.env.DB_PATH
+  || (process.env.VERCEL ? '/tmp/lakeside.db' : 'data/lakeside.db');
 const dbPath = path.isAbsolute(configuredPath)
   ? configuredPath
   : path.resolve(process.cwd(), configuredPath);

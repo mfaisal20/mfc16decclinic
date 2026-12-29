@@ -4,6 +4,9 @@
   "private": true,
   "description": "Website for Lakeside Medical Clinic in Al Kuwaitat, Al Ain",
   "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",

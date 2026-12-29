@@ -40,6 +40,10 @@ app.get('/', (req, res) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`Lakeside Medical Clinic is listening on http://localhost:${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Lakeside Medical Clinic is listening on http://localhost:${port}`);
+  });
+}
+
+module.exports = app;
