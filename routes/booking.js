@@ -160,7 +160,7 @@ router.post('/booking/confirm', async (req, res) => {
     });
   }
 
-  const savedBooking = appointmentService.createBooking({
+  const savedBooking = await appointmentService.createBooking({
     specialty: values.specialty,
     doctor: values.doctor,
     appointmentDateTime: `${values.date} ${values.time}:00`,
@@ -204,7 +204,7 @@ router.post('/booking/confirm', async (req, res) => {
       cancel_url: `${baseUrl}/booking`,
     });
 
-    appointmentService.setStripeSessionId(savedBooking.id, session.id);
+    await appointmentService.setStripeSessionId(savedBooking.id, session.id);
     return res.redirect(303, session.url);
   } catch (error) {
     console.error('Stripe checkout creation failed:', error.message);
@@ -228,7 +228,7 @@ router.get('/booking-success', async (req, res) => {
     });
   }
 
-  const booking = appointmentService.findBookingByStripeSessionId(sessionId);
+  const booking = await appointmentService.findBookingByStripeSessionId(sessionId);
   if (!booking) {
     return res.status(404).render('booking-success', {
       pageTitle: 'Payment Not Completed | Lakeside Medical Clinic',

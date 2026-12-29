@@ -1,7 +1,8 @@
-const appointmentService = require('./appointmentService');
-
-async function verifyCheckoutSession(sessionId, stripe) {
-  const booking = appointmentService.findBookingByStripeSessionId(sessionId);
+async function verifyCheckoutSession(sessionId, stripe, appointmentService) {
+  if (!appointmentService) {
+    appointmentService = require('./appointmentService');
+  }
+  const booking = await appointmentService.findBookingByStripeSessionId(sessionId);
   if (!booking) return { paid: false, booking: null };
 
   const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId);
@@ -9,10 +10,10 @@ async function verifyCheckoutSession(sessionId, stripe) {
     return { paid: false, booking };
   }
 
-  appointmentService.markBookingBooked(booking.id);
+  await appointmentService.markBookingBooked(booking.id);
   return {
     paid: true,
-    booking: appointmentService.findBookingByStripeSessionId(sessionId),
+    booking: await appointmentService.findBookingByStripeSessionId(sessionId),
   };
 }
 

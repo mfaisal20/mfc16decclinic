@@ -21,7 +21,7 @@ router.get('/register', (req, res) => {
   });
 });
 
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
   const values = {
     name: (req.body.name || '').trim(),
     email: (req.body.email || '').trim().toLowerCase(),
@@ -33,7 +33,7 @@ router.post('/register', (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = 'Please enter a valid email address.';
   if (values.password.length < 8) errors.password = 'Password must be at least 8 characters.';
 
-  if (!Object.keys(errors).length && appointmentService.findUserByEmail(values.email)) {
+  if (!Object.keys(errors).length && await appointmentService.findUserByEmail(values.email)) {
     errors.email = 'An account with this email already exists.';
   }
 
@@ -47,7 +47,7 @@ router.post('/register', (req, res) => {
   }
 
   const passwordHash = bcrypt.hashSync(values.password, 12);
-  const user = appointmentService.createUser({
+  const user = await appointmentService.createUser({
     name: values.name,
     email: values.email,
     passwordHash,
@@ -67,12 +67,12 @@ router.get('/login', (req, res) => {
   });
 });
 
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   const values = {
     email: (req.body.email || '').trim().toLowerCase(),
     password: req.body.password || '',
   };
-  const user = appointmentService.findUserByEmail(values.email);
+  const user = await appointmentService.findUserByEmail(values.email);
 
   if (!user || !bcrypt.compareSync(values.password, user.passwordHash)) {
     return res.status(401).render('login', {
@@ -91,8 +91,8 @@ router.post('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/'));
 });
 
-router.get('/my-appointments', requireLogin, (req, res) => {
-  const bookings = appointmentService.getBookingsByEmail(req.session.user.email);
+router.get('/my-appointments', requireLogin, async (req, res) => {
+  const bookings = await appointmentService.getBookingsByEmail(req.session.user.email);
   res.render('my-appointments', {
     pageTitle: 'My Appointments | Lakeside Medical Clinic',
     clinicName: 'Lakeside Medical Clinic',
@@ -100,8 +100,8 @@ router.get('/my-appointments', requireLogin, (req, res) => {
   });
 });
 
-router.post('/my-appointments/:id/cancel', requireLogin, (req, res) => {
-  appointmentService.updateStatus(req.params.id, 'Cancelled', req.session.user.email);
+router.post('/my-appointments/:id/cancel', requireLogin, async (req, res) => {
+  await appointmentService.updateStatus(req.params.id, 'Cancelled', req.session.user.email);
   res.redirect('/my-appointments');
 });
 

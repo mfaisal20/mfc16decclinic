@@ -23,9 +23,9 @@ function dubaiToday() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-router.get('/admin', (req, res) => {
+router.get('/admin', async (req, res) => {
   const today = dubaiToday();
-  const todayAppointments = appointmentService.getAppointmentsForDate(today);
+  const todayAppointments = await appointmentService.getAppointmentsForDate(today);
   const doctors = new Map();
 
   todayAppointments.forEach((appointment) => {
@@ -46,19 +46,19 @@ router.get('/admin', (req, res) => {
     today,
     todayCount: todayAppointments.length,
     doctorGroups: Array.from(doctors.entries()),
-    allAppointments: appointmentService.getAppointmentsByFilters(filters),
-    doctorOptions: appointmentService.getDistinctDoctors(),
+    allAppointments: await appointmentService.getAppointmentsByFilters(filters),
+    doctorOptions: await appointmentService.getDistinctDoctors(),
     filters,
   });
 });
 
-router.post('/admin/appointments/:id/status', requireAdmin, (req, res) => {
+router.post('/admin/appointments/:id/status', requireAdmin, async (req, res) => {
   const allowedStatuses = ['Arrived', 'Done', 'No-show', 'Cancelled'];
   const status = (req.body.status || '').trim();
 
   if (!allowedStatuses.includes(status)) return res.status(400).send('Invalid status');
 
-  appointmentService.updateAppointmentStatus(req.params.id, status);
+  await appointmentService.updateAppointmentStatus(req.params.id, status);
   res.redirect(req.get('referer') || '/admin');
 });
 
