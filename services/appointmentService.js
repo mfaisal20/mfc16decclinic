@@ -49,14 +49,14 @@ const updateStatusStatement = db.prepare(`
 `);
 
 const findUserByEmailStatement = db.prepare(`
-  SELECT id, name, email, passwordHash, createdAt
+  SELECT id, name, email, passwordHash, role, createdAt
   FROM users
   WHERE email = ?
 `);
 
 const createUserStatement = db.prepare(`
-  INSERT INTO users (name, email, passwordHash, createdAt)
-  VALUES (?, ?, ?, ?)
+  INSERT INTO users (name, email, passwordHash, role, createdAt)
+  VALUES (?, ?, ?, ?, ?)
 `);
 
 function createBooking({
@@ -105,14 +105,50 @@ function updateStatus(id, status, patientEmail) {
   return updateStatusStatement.run(status, Number(id), patientEmail);
 }
 
+function getAppointmentsByFilters({ date = '', doctor = '', status = '', search = '' }) {
+  const clauses = [];
+  const params = [];
+
+  if (date) { clauses.push('appointmentDateTime LIKE ?'); params.push(`${date}%`); }
+  if (doctor) { clauses.push('doctor = ?'); params.push(doctor); }
+  if (status) { clauses.push('status = ?'); params.push(status); }
+  if (search) {
+    clauses.push('(patientName LIKE ? OR patientPhone LIKE ?)');
+    params.push(`%${search}%`, `%${search}%`);
+  }
+
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  return db.prepare(`
+    SELECT * FROM appointments
+    ${where}
+    ORDER BY datetime(appointmentDateTime) DESC, id DESC
+  `).all(...params);
+}
+
+function getAppointmentsForDate(date) {
+  return db.prepare(`
+    SELECT * FROM appointments
+    WHERE appointmentDateTime LIKE ?
+    ORDER BY datetime(appointmentDateTime) ASC, doctor ASC
+  `).all(`${date}%`);
+}
+
+function updateAppointmentStatus(id, status) {
+  return db.prepare('UPDATE appointments SET status = ? WHERE id = ?').run(status, Number(id));
+}
+
+function getDistinctDoctors() {
+  return db.prepare('SELECT DISTINCT doctor FROM appointments ORDER BY doctor ASC').all().map((row) => row.doctor);
+}
+
 function findUserByEmail(email) {
   return findUserByEmailStatement.get(email);
 }
 
-function createUser({ name, email, passwordHash }) {
+function createUser({ name, email, passwordHash, role = 'patient' }) {
   const createdAt = new Date().toISOString();
-  const result = createUserStatement.run(name, email, passwordHash, createdAt);
-  return db.prepare('SELECT id, name, email, createdAt FROM users WHERE id = ?').get(Number(result.lastInsertRowid));
+  const result = createUserStatement.run(name, email, passwordHash, role, createdAt);
+  return db.prepare('SELECT id, name, email, role, createdAt FROM users WHERE id = ?').get(Number(result.lastInsertRowid));
 }
 
 module.exports = {
@@ -123,6 +159,10 @@ module.exports = {
   findBookingByStripeSessionId,
   markBookingBooked,
   updateStatus,
+  getAppointmentsByFilters,
+  getAppointmentsForDate,
+  updateAppointmentStatus,
+  getDistinctDoctors,
   findUserByEmail,
   createUser,
 };

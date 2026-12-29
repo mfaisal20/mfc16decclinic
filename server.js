@@ -7,8 +7,11 @@ if (fs.existsSync(path.join(__dirname, '.env'))) {
 
 const express = require('express');
 const session = require('express-session');
+const bcrypt = require('bcryptjs');
 const bookingRouter = require('./routes/booking');
 const authRouter = require('./routes/auth');
+const adminRouter = require('./routes/admin');
+const appointmentService = require('./services/appointmentService');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -32,6 +35,17 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(bookingRouter);
 app.use(authRouter);
+app.use(adminRouter);
+
+const adminEmail = process.env.ADMIN_EMAIL || 'admin@lakeside.local';
+if (!appointmentService.findUserByEmail(adminEmail) && process.env.ADMIN_PASSWORD) {
+  appointmentService.createUser({
+    name: 'Lakeside Admin',
+    email: adminEmail,
+    passwordHash: bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12),
+    role: 'admin',
+  });
+}
 
 app.get('/', (req, res) => {
   res.render('index', {

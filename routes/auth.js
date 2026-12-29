@@ -53,7 +53,7 @@ router.post('/register', (req, res) => {
     passwordHash,
   });
 
-  req.session.user = { id: user.id, name: user.name, email: user.email };
+  req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
   req.session.save(() => res.redirect('/my-appointments'));
 });
 
@@ -83,8 +83,8 @@ router.post('/login', (req, res) => {
     });
   }
 
-  req.session.user = { id: user.id, name: user.name, email: user.email };
-  req.session.save(() => res.redirect('/my-appointments'));
+  req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+  req.session.save(() => res.redirect(user.role === 'admin' ? '/admin' : '/my-appointments'));
 });
 
 router.post('/logout', (req, res) => {

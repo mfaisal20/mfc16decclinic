@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+<main class="admin-page" id="main-content">
+  <div class="container-fluid admin-container">
+    <header class="admin-header">
+      <div>
+        <span class="admin-kicker">Lakeside Medical Admin — London International · lisrc.ae</span>
+        <h1>Admin Dashboard</h1>
+      </div>
+      <span class="admin-author">by Aisha Khan</span>
+    </header>
+
+    <section class="today-panel">
+      <div class="today-summary"><span>Today</span><strong><%= todayCount %></strong><small>appointments · <%= today %> · Asia/Dubai</small></div>
+      <% if (!doctorGroups.length) { %>
+        <p class="admin-empty">No appointments scheduled for today.</p>
+      <% } else { %>
+        <% doctorGroups.forEach(([doctor, appointments]) => { %>
+          <section class="doctor-group">
+            <h2><i class="bi bi-person-badge me-2"></i><%= doctor %></h2>
+            <div class="admin-table-wrap">
+              <table class="table admin-table align-middle">
+                <thead><tr><th>Patient</th><th>Phone</th><th>Time</th><th>Specialty</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  <% appointments.forEach((appointment) => { %>
+                    <tr>
+                      <td><strong><%= appointment.patientName %></strong></td>
+                      <td><%= appointment.patientPhone %></td>
+                      <td><%= String(appointment.appointmentDateTime).slice(11, 16) %></td>
+                      <td><%= appointment.specialty %></td>
+                      <td><span class="admin-status"><%= appointment.status %></span></td>
+                      <td>
+                        <div class="status-actions">
+                          <% ['Arrived','Done','No-show','Cancelled'].forEach((status) => { %>
+                            <form method="post" action="/admin/appointments/<%= appointment.id %>/status"><input type="hidden" name="status" value="<%= status %>"><button type="submit" class="btn status-button status-<%= status.toLowerCase().replace(/[^a-z]/g, '-') %>"><%= status %></button></form>
+                          <% }) %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% }) %>
+      <% } %>
+    </section>
+
+    <section class="all-appointments-panel">
+      <div class="all-heading"><div><span class="eyebrow">APPOINTMENT REGISTER</span><h2>All appointments</h2></div></div>
+      <form class="admin-filters" method="get" action="/admin">
+        <div><label for="filter-date">Date</label><input id="filter-date" name="date" type="date" value="<%= filters.date %>"></div>
+        <div><label for="filter-doctor">Doctor</label><select id="filter-doctor" name="doctor"><option value="">All doctors</option><% doctorOptions.forEach((doctor) => { %><option value="<%= doctor %>" <%= filters.doctor === doctor ? 'selected' : '' %>><%= doctor %></option><% }) %></select></div>
+        <div><label for="filter-status">Status</label><select id="filter-status" name="status"><option value="">All statuses</option><% ['Pending','Booked','Arrived','Done','No-show','Cancelled'].forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select></div>
+        <div class="filter-search"><label for="filter-search">Search patient</label><input id="filter-search" name="search" type="search" placeholder="Name or phone" value="<%= filters.search %>"></div>
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-outline-primary" href="/admin">Reset</a>
+      </form>
+
+      <div class="admin-table-wrap">
+        <table class="table admin-table align-middle all-table">
+          <thead><tr><th>Date & time</th><th>Patient</th><th>Phone</th><th>Doctor</th><th>Specialty</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% if (!allAppointments.length) { %>
+              <tr><td colspan="7" class="admin-empty">No appointments match these filters.</td></tr>
+            <% } else { %>
+              <% allAppointments.forEach((appointment) => { %>
+                <tr>
+                  <td><%= appointment.appointmentDateTime %></td>
+                  <td><strong><%= appointment.patientName %></strong></td>
+                  <td><%= appointment.patientPhone %></td>
+                  <td><%= appointment.doctor %></td>
+                  <td><%= appointment.specialty %></td>
+                  <td><span class="admin-status"><%= appointment.status %></span></td>
+                  <td>
+                    <div class="status-actions">
+                      <% ['Arrived','Done','No-show','Cancelled'].forEach((status) => { %>
+                        <form method="post" action="/admin/appointments/<%= appointment.id %>/status"><input type="hidden" name="status" value="<%= status %>"><button type="submit" class="btn status-button"><%= status %></button></form>
+                      <% }) %>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

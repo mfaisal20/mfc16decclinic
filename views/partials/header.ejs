@@ -31,6 +31,9 @@
             <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
             <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
             <% if (currentUser) { %>
+              <% if (currentUser.role === 'admin') { %>
+                <li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li>
+              <% } %>
               <li class="nav-item"><a class="nav-link" href="/my-appointments">My Appointments</a></li>
               <li class="nav-item"><form method="post" action="/logout"><button class="btn btn-outline-primary nav-appointment" type="submit">Logout</button></form></li>
             <% } else { %>
